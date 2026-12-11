@@ -20,7 +20,74 @@ const resultList = document.getElementById("result-list");
 const errorMsg = document.getElementById("error-msg");
 const gameMessage = document.getElementById("game-message");
 const newFreeGameButton = document.getElementById("btn-new-free-game");
+const confettiCanvas = document.getElementById("confetti-canvas");
 newFreeGameButton.hidden = true;
+
+function launchConfetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const context = confettiCanvas.getContext("2d");
+  if (!context) return;
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  confettiCanvas.width = width * pixelRatio;
+  confettiCanvas.height = height * pixelRatio;
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  confettiCanvas.hidden = false;
+
+  const colors = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#c084fc", "#fb7185"];
+  const pieces = Array.from({ length: 140 }, () => {
+    const fromLeft = Math.random() < 0.5;
+    return {
+      x: fromLeft ? width * 0.08 : width * 0.92,
+      y: height * 0.68,
+      vx: (fromLeft ? 1 : -1) * (180 + Math.random() * 480),
+      vy: -(300 + Math.random() * 600),
+      rotation: Math.random() * Math.PI,
+      rotationSpeed: (Math.random() - 0.5) * 12,
+      size: 5 + Math.random() * 7,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    };
+  });
+
+  const duration = 2800;
+  let startTime;
+  let previousTime;
+
+  function drawFrame(time) {
+    if (startTime === undefined) startTime = time;
+    const delta = Math.min((time - (previousTime === undefined ? time : previousTime)) / 1000, 0.04);
+    const elapsed = time - startTime;
+    previousTime = time;
+    context.clearRect(0, 0, width, height);
+
+    pieces.forEach(piece => {
+      piece.x += piece.vx * delta;
+      piece.y += piece.vy * delta;
+      piece.vy += 700 * delta;
+      piece.rotation += piece.rotationSpeed * delta;
+
+      context.save();
+      context.translate(piece.x, piece.y);
+      context.rotate(piece.rotation);
+      context.globalAlpha = Math.max(0, 1 - elapsed / duration);
+      context.fillStyle = piece.color;
+      context.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 1.6);
+      context.restore();
+    });
+
+    if (elapsed < duration) {
+      window.requestAnimationFrame(drawFrame);
+    } else {
+      context.clearRect(0, 0, width, height);
+      confettiCanvas.hidden = true;
+    }
+  }
+
+  window.requestAnimationFrame(drawFrame);
+}
 
 function init() {
   populateSeasonFilters();
@@ -420,6 +487,7 @@ function renderGuessRow(guess, isInitialHint = false) {
 function endGame(isWin) {
   isGameOver = true;
   gameOutcome = isWin ? "won" : "lost";
+  if (isWin) launchConfetti();
   songInput.disabled = true;
   btnGiveup.disabled = true;
   document.getElementById("btn-new-free-game").hidden = currentMode !== "free";
