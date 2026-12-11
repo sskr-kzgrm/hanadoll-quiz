@@ -1,0 +1,548 @@
+:root {
+	--base: #ffffff;
+	--base-2: #f4f5f7;
+	--text: #222222;
+	--text-2: #666666;
+	--divider: #e5e7eb;
+	--accent: #3b4252;
+	--match-bg: #dcfce7;
+	--match-edge: #15803d;
+	--match-text: #14532d;
+	--partial-bg: #fef3c7;
+	--partial-edge: #b45309;
+	--partial-text: #713f12;
+	--none-bg: #e2e8f0;
+	--none-edge: #64748b;
+	--none-text: #334155;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	font-family: var(--ff--base);
+	background-color: var(--base-2);
+	color: var(--text);
+	margin: 0;
+	padding: 1rem;
+}
+
+.container {
+	max-width: 60rem;
+	margin: 0 auto;
+}
+
+header {
+	text-align: center;
+	margin-bottom: 1rem;
+}
+
+header h1 {
+	margin: 0 0 0.25rem;
+	font-size: 1.5rem;
+}
+
+.subtitle {
+	margin: 0 0 0.75rem;
+	color: #666;
+	font-size: 0.9rem;
+}
+
+.howto-link {
+	margin-left: 0.35rem;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.howto-content {
+	line-height: 1.7;
+}
+
+.howto-content h2 {
+	margin: 1.5rem 0 0.5rem;
+	font-size: 1.15rem;
+}
+
+.howto-content p,
+.howto-content ul,
+.howto-content ol {
+	margin: 0.5rem 0;
+}
+
+.howto-content ul,
+.howto-content ol {
+	padding-left: 1.5rem;
+}
+
+.howto-content li + li {
+	margin-top: 0.35rem;
+}
+
+.howto-back {
+	display: inline-block;
+	margin-top: 1.5rem;
+}
+
+/* モード切替 */
+.mode-switch {
+	width: 100%;
+	justify-content: center;
+}
+
+.mode-btn {
+	flex: 1;
+	min-width: 0;
+	padding: 0.5rem 1rem;
+	border: 0.0625rem solid #ccc;
+	background: #eee;
+	border-radius: 1.25rem;
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.mode-btn.active {
+	background: var(--accent);
+	color: #fff;
+	border-color: var(--accent);
+}
+
+/* カスタム設定 */
+.settings-box {
+	margin-bottom: 0.8rem;
+	font-size: 0.9rem;
+}
+
+.custom-settings-summary {
+	margin: -0.4rem 0 0.8rem;
+	padding: 0 0.25rem;
+	color: var(--text-2);
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+
+.settings-box summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.settings-content {
+	margin-top: 0.6rem;
+}
+
+.setting-group-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.setting-reset-btn {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 0.1rem 0.45rem;
+	background: #e5e7eb;
+	color: #333;
+	font-size: 0.75rem;
+}
+
+.checkbox-list {
+	margin-top: 0.25rem;
+}
+
+/* 凡例 */
+.legend {
+	justify-content: center;
+	margin-bottom: 0.8rem;
+	font-size: 0.8rem;
+}
+
+.badge {
+	padding: 0.2rem 0.5rem;
+	border: 0.125rem solid;
+	border-radius: 0.375rem;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.badge.match {
+	background: var(--match-bg);
+	border-color: var(--match-edge);
+	color: var(--match-text);
+}
+
+.badge.partial {
+	background: var(--partial-bg);
+	border-color: var(--partial-edge);
+	color: var(--partial-text);
+}
+
+.badge.none {
+	background: var(--none-bg);
+	border-color: var(--none-edge);
+	color: var(--none-text);
+}
+
+.badge.date-hint {
+	background: #fff;
+	border-color: #475569;
+	color: #334155;
+}
+
+/* 入力エリア & 独自オートコンプリート */
+.input-area {
+	margin-bottom: 1rem;
+}
+
+.status-bar {
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.5rem;
+	font-size: 0.95rem;
+}
+
+.autocomplete-wrapper {
+	position: relative;
+	flex: 1;
+}
+
+#song-input {
+	width: 100%;
+	padding: 0.75rem;
+	font-size: 16px;
+	border: 0.1rem solid #ccc;
+	border-radius: 0.4rem;
+}
+
+.autocomplete-list {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	max-height: 15rem;
+	overflow-y: auto;
+	background: #fff;
+	border: 0.1rem solid #ccc;
+	border-top: none;
+	border-radius: 0 0 0.4rem 0.4rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	z-index: 50;
+	box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+}
+
+.autocomplete-list.hidden {
+	display: none;
+}
+
+.autocomplete-list li {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.1rem;
+	padding: 0.5rem 0.875rem;
+	border-bottom: 0.1rem solid #eee;
+	cursor: pointer;
+}
+
+.autocomplete-list li:last-child {
+	border-bottom: none;
+}
+
+.autocomplete-list li:hover,
+.autocomplete-list li.is-selected {
+	background-color: #e2e8f0;
+	border-left: 0.25rem solid var(--accent);
+}
+
+.autocomplete-list li.guessed {
+	opacity: 0.45;
+	text-decoration: line-through;
+}
+
+.ac-title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: bold;
+	font-size: 1rem;
+}
+
+.ac-meta {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.75rem;
+	color: #666;
+}
+
+button {
+	cursor: pointer;
+	border: none;
+	border-radius: 0.4rem;
+	padding: 0.6rem 1rem;
+	font-weight: bold;
+}
+
+.primary-btn {
+	background: var(--accent);
+	color: #fff;
+}
+
+.primary-btn:disabled {
+	background: #ccc;
+	cursor: not-allowed;
+}
+
+.sub-btn {
+	background: #e5e7eb;
+	color: #333;
+	margin-top: 0.4rem;
+	padding: 0.4rem 0.75rem;
+	font-size: 0.85rem;
+}
+
+.danger-btn {
+	background: #ef4444;
+	color: #fff;
+	padding: 0.3rem 0.6rem;
+	font-size: 0.8rem;
+}
+
+.share-x-btn {
+	background-color: #0f1419;
+	color: #ffffff;
+}
+
+.share-x-btn:hover {
+	background-color: #272c30;
+}
+
+.error-msg {
+	color: #ef4444;
+	font-size: 0.85rem;
+	margin: 0.25rem 0 0;
+	min-height: 1.2em;
+}
+
+.game-message {
+	color: var(--text-2);
+	font-size: 0.9rem;
+	margin: 0.25rem 0 0;
+	min-height: 1.2em;
+}
+
+.new-free-game-btn {
+	margin-top: 0.5rem;
+}
+
+/* 回答ごとのヒントカード */
+.result-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.result-card {
+	width: 100%;
+}
+
+.result-card-header {
+	padding-bottom: 0.5rem;
+	border-bottom: 0.1rem solid #e5e7eb;
+}
+
+.result-card-title {
+	margin: 0;
+	font-size: 1.05rem;
+	overflow-wrap: anywhere;
+}
+
+.initial-hint-badge {
+	background: var(--accent);
+	border-radius: 0.25rem;
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: bold;
+	padding: 0.2rem 0.45rem;
+}
+
+.clue-list {
+	margin: 0;
+}
+
+.clue {
+	grid-template-columns: 5.5em minmax(0, 1fr);
+	align-items: center;
+	min-width: 0;
+	border-left: 0.5rem solid;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	padding: 0.375rem 0.5rem;
+}
+
+.clue-match {
+	background: var(--match-bg);
+	border-left-color: var(--match-edge);
+	color: var(--match-text);
+}
+
+.clue-partial {
+	background: var(--partial-bg);
+	border-left-color: var(--partial-edge);
+	color: var(--partial-text);
+}
+
+.clue-none {
+	background: var(--none-bg);
+	border-left-color: var(--none-edge);
+	color: var(--none-text);
+}
+
+.clue dt {
+	display: flex;
+	align-items: center;
+	font-size: 0.8rem;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.clue dd {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.clue dd small {
+	display: inline-flex;
+	align-items: center;
+	margin-left: 0.35rem;
+	padding: 0.05rem 0.35rem;
+	border: 0.0625rem solid currentColor;
+	border-radius: 0.25rem;
+	background: #fff;
+	font-size: 0.8em;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+/* ヒント非表示設定用クラス */
+.hide-season .clue-season,
+.hide-singers .clue-singers,
+.hide-releaseDate .clue-releaseDate,
+.hide-lyricists .clue-lyricists,
+.hide-composers .clue-composers,
+.hide-arrangers .clue-arrangers {
+	display: none;
+}
+
+/* モーダル */
+.modal {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.6);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 1rem;
+	z-index: 100;
+}
+
+.modal.hidden {
+	display: none;
+}
+
+.modal-content {
+	max-width: 31rem;
+	width: 100%;
+	max-height: 90vh;
+	overflow-y: auto;
+}
+
+.ans-song-title {
+	margin: 0.5rem 0 0.75rem;
+	color: var(--accent);
+	border-bottom: 0.1rem solid #eee;
+	padding-bottom: 0.4rem;
+}
+
+.answer-details ul {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 1rem;
+	line-height: 1.7;
+	font-size: 0.95rem;
+}
+
+.youtube-box iframe {
+	width: 100%;
+	height: 13.75rem;
+	border-radius: 0.4rem;
+	border: none;
+}
+
+.modal-actions {
+	justify-content: flex-end;
+	margin-top: 1rem;
+}
+
+/* フッター */
+.site-footer {
+	margin-top: 2rem;
+	padding-top: 1rem;
+	border-top: 0.1rem solid #e5e7eb;
+	font-size: 0.78rem;
+	color: #6b7280;
+	line-height: 1.6;
+}
+
+.site-footer h2 {
+	font-size: 0.85rem;
+	color: #4b5563;
+	margin: 0 0 0.5rem;
+}
+
+.site-footer ul {
+	padding-left: 1.1rem;
+	margin: 0 0 0.75rem;
+}
+
+.site-footer li {
+	margin-bottom: 0.25rem;
+}
+
+.footer-credit {
+	text-align: center;
+	margin: 0.5rem 0 0;
+	color: #9ca3af;
+}
+
+@media (max-width: 37.5rem) {
+	body {
+		padding: 0.5rem;
+	}
+
+	.container {
+		padding: 0.85rem 0.75rem;
+	}
+
+	header h1 {
+		font-size: 1.3rem;
+	}
+
+	.clue {
+		grid-template-columns: 5.5em minmax(0, 1fr);
+	}
+
+	.modal-actions {
+		flex-direction: column;
+	}
+
+	.modal-actions button {
+		width: 100%;
+		padding: 0.75rem;
+	}
+}

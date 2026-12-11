@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>華Doll* 楽曲当てクイズ</title>
+
+  <!-- OGP / SNSカード設定（公開後にURLを書き換えてください） -->
+  <meta property="og:title" content="華Doll* 楽曲当てクイズ">
+  <meta property="og:description" content="ヒントを頼りに正解の楽曲を当てよう！毎日共通の「今日の1曲」と「フリーモード」で遊べる非公式ファンメイドクイズゲーム。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sskr-kzgrm.github.io/hanadoll-quiz/">
+  <meta property="og:image" content="https://sskr-kzgrm.github.io/hanadoll-quiz/ogp.png">
+  <meta property="og:site_name" content="華Doll* 楽曲当てクイズ">
+
+  <!-- X (Twitter) カード設定 -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="華Doll* 楽曲当てクイズ">
+  <meta name="twitter:description" content="ヒントを頼りに正解の楽曲を当てよう！毎日共通の「今日の1曲」と「フリーモード」で遊べるクイズゲーム。">
+  <meta name="twitter:image" content="https://sskr-kzgrm.github.io/hanadoll-quiz/ogp.png">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lism-css@1.1.0/dist/css/main.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container -bgc:base -p:25 -bdrs:30 -bxsh:10">
+    <header>
+      <h1>華Doll* 楽曲当てクイズ</h1>
+      <p class="subtitle">設定した回数以内に正解の楽曲を当てよう！ <a class="howto-link" href="howto.html">遊び方</a></p>
+
+      <!-- モード切替 -->
+      <div class="mode-switch l--cluster -g:10">
+        <button id="btn-daily" class="mode-btn active">今日の1曲</button>
+        <button id="btn-free" class="mode-btn">フリーモード</button>
+      </div>
+    </header>
+
+    <!-- カスタム設定（折りたたみ） -->
+    <details class="settings-box -bgc:base-2 -bd -bdrs:20 -p:10">
+      <summary>カスタム設定（表示ヒント・出題範囲）</summary>
+      <div class="settings-content l--stack -g:15">
+        <div class="setting-group">
+          <div class="setting-group-header">
+            <label for="attempt-limit"><strong>回答回数上限（両モード共通）</strong></label>
+            <button id="btn-reset-attempt-limit" class="setting-reset-btn" type="button">初期化</button>
+          </div>
+          <select id="attempt-limit">
+            <option value="5">5回</option>
+            <option value="7" selected>7回</option>
+            <option value="10">10回</option>
+            <option value="0">無制限</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <div class="setting-group-header">
+            <strong>表示するヒント項目（チェックを外すと非表示）</strong>
+            <button id="btn-reset-hints" class="setting-reset-btn" type="button">初期化</button>
+          </div>
+          <div class="checkbox-list l--cluster -g:15" id="hint-toggles">
+            <label><input type="checkbox" value="season" checked> シーズン</label>
+            <label><input type="checkbox" value="singers" checked> 歌唱メンバー</label>
+            <label><input type="checkbox" value="releaseDate" checked> 発売日</label>
+            <label><input type="checkbox" value="lyricists" checked> 作詞</label>
+            <label><input type="checkbox" value="composers" checked> 作曲</label>
+            <label><input type="checkbox" value="arrangers" checked> 編曲</label>
+          </div>
+        </div>
+
+        <div class="setting-group" id="range-setting-group">
+          <div class="setting-group-header">
+            <strong>出題範囲（フリーモードのみ有効）</strong>
+            <button id="btn-reset-seasons" class="setting-reset-btn" type="button">初期化</button>
+          </div>
+          <div class="checkbox-list l--cluster -g:15" id="season-filters"></div>
+        </div>
+        <div class="setting-group" id="range-setting-group">
+          <div class="setting-group-header">
+            <strong>ユニット（フリーモードのみ有効）</strong>
+            <button id="btn-reset-units" class="setting-reset-btn" type="button">初期化</button>
+          </div>
+          <div class="checkbox-list l--cluster -g:15" id="unit-filters" style="margin-top: 6px;"></div>
+        </div>
+        <button id="btn-apply-range" class="sub-btn" hidden>この範囲で新しい問題を開始</button>
+      </div>
+    </details>
+    <p id="custom-settings-summary" class="custom-settings-summary" aria-live="polite"></p>
+
+    <!-- 凡例 -->
+    <div class="legend l--cluster -g:10">
+      <span class="badge match">✓ 一致</span>
+      <span class="badge partial">△ 一部一致</span>
+      <span class="badge none">✕ 不一致</span>
+      <!-- <span class="badge date-hint">▲ 以降 / ▼ 以前</span> -->
+    </div>
+
+    <!-- 回答入力エリア -->
+    <div class="input-area">
+      <div class="status-bar l--flex">
+        <span>回答回数: <strong id="attempt-count">0</strong> / <span id="attempt-limit-label">7回</span></span>
+        <div class="status-actions l--flex -g:10">
+          <button id="btn-share-progress-x" class="share-x-btn">𝕏 共有</button>
+          <button id="btn-giveup" class="danger-btn">降参する</button>
+        </div>
+      </div>
+      <div class="search-box l--flex -g:10">
+        <div class="autocomplete-wrapper">
+          <input type="text" id="song-input" placeholder="曲名を入力（ひらがな・通称可）..." autocomplete="off">
+          <ul id="autocomplete-list" class="autocomplete-list hidden"></ul>
+        </div>
+      </div>
+      <p id="error-msg" class="error-msg"></p>
+      <p id="game-message" class="game-message" role="status"></p>
+      <button id="btn-new-free-game" class="primary-btn new-free-game-btn" hidden>新しいクイズを始める</button>
+    </div>
+
+    <!-- 回答ごとのヒントカード -->
+    <ol id="result-list" class="result-list l--stack -g:15" aria-live="polite"></ol>
+
+    <!-- 免責事項・クレジット表記 -->
+    <footer class="site-footer">
+      <h2>このサイトについて</h2>
+      <ul>
+        <li>本サイトは個人のファンが制作した<strong>非公式のファンサイト</strong>です。株式会社ムービック（movic）および関連各社様とは一切関係ありません。</li>
+        <li>『華Doll*』に関する著作権・商標権・その他の知的財産権は、すべて各権利者様に帰属します。</li>
+        <li>楽曲データは公式サイト等の公開情報をもとに手作業で作成しています。情報の誤りや未収録楽曲がある場合がありますのでご了承ください。</li>
+        <li>本サイトの利用によって生じたいかなるトラブル・損害についても、制作者は一切の責任を負いかねます。</li>
+        <li><strong>配信・動画投稿・SNSでの結果シェア</strong>は自由に行っていただけます（URLを記載していただけると嬉しいです）。</li>
+        <li>個人情報の収集や外部サーバーへのアクセス解析は行っていません。設定データはお使いのブラウザ内にのみ保存されます。</li>
+      </ul>
+      <p class="footer-credit">Created by muraki/@sskr_kzgrm</p>
+    </footer>
+  </div>
+
+  <!-- 正解・結果表示モーダル -->
+  <div id="result-modal" class="modal hidden">
+    <div class="modal-content -bgc:base -p:30 -bdrs:30 -bxsh:20">
+      <h2 id="modal-title">正解！</h2>
+      <div class="answer-details">
+        <h3 id="ans-title" class="ans-song-title"></h3>
+        <!-- YouTube埋め込みエリア -->
+        <div id="youtube-container" class="youtube-box"></div>
+        <ul>
+          <li><strong>シーズン：</strong><span id="ans-season"></span></li>
+          <li><strong>アルバム名：</strong><span id="ans-album"></span></li>
+          <li><strong>歌唱メンバー：</strong><span id="ans-singers"></span></li>
+          <li><strong>発売日：</strong><span id="ans-date"></span></li>
+          <li><strong>作詞：</strong><span id="ans-lyricists"></span></li>
+          <li><strong>作曲：</strong><span id="ans-composers"></span></li>
+          <li><strong>編曲：</strong><span id="ans-arrangers"></span></li>
+        </ul>
+      </div>
+
+      <div class="modal-actions l--flex -g:10">
+        <button id="btn-share-x" class="share-x-btn">𝕏 結果をシェア</button>
+        <button id="btn-next-free" class="primary-btn">フリーモードで次の曲へ</button>
+        <button id="btn-close-modal" class="sub-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="songs.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
